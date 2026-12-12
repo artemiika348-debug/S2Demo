@@ -38,7 +38,6 @@ class OverlayService : Service() {
                     cx - 100, cy - 150,
                     cx + 100, cy + 150, paint
                 )
-
                 canvas.drawCircle(cx, cy, 120f, paint)
             }
         }
