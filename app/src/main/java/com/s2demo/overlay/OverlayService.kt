@@ -17,6 +17,12 @@ class OverlayService : Service() {
     private lateinit var windowManager: WindowManager
     private var overlay: View? = null
 
+    private var showEsp = true
+    private var showWall = true
+    private var showAim = true
+    private var showFov = true
+    private var fovRadius = 150f
+
     override fun onCreate() {
         super.onCreate()
 
@@ -31,13 +37,13 @@ class OverlayService : Service() {
                 val cx = width / 2f
                 val cy = height / 2f
 
-                // FOV circle
-                paint.color = Color.CYAN
-                paint.style = Paint.Style.STROKE
-                paint.strokeWidth = 3f
-                canvas.drawCircle(cx, cy, 150f, paint)
+                if (showFov) {
+                    paint.color = Color.CYAN
+                    paint.style = Paint.Style.STROKE
+                    paint.strokeWidth = 3f
+                    canvas.drawCircle(cx, cy, fovRadius, paint)
+                }
 
-                // Virtual targets
                 val targets = listOf(
                     Pair(cx - 180f, cy - 120f),
                     Pair(cx + 170f, cy - 60f),
@@ -47,32 +53,51 @@ class OverlayService : Service() {
                 targets.forEachIndexed { index, point ->
                     val (x, y) = point
 
-                    // ESP box
-                    paint.color = Color.GREEN
-                    paint.style = Paint.Style.STROKE
-                    paint.strokeWidth = 4f
+                    if (showEsp) {
+                        paint.color = Color.GREEN
+                        paint.style = Paint.Style.STROKE
+                        paint.strokeWidth = 4f
+                        canvas.drawRect(
+                            x - 35f, y - 65f,
+                            x + 35f, y + 65f,
+                            paint
+                        )
 
-                    canvas.drawRect(
-                        x - 35f, y - 65f,
-                        x + 35f, y + 65f,
-                        paint
-                    )
+                        paint.color = Color.WHITE
+                        paint.textSize = 26f
+                        canvas.drawText(
+                            "TARGET ${index + 1}",
+                            x - 55f, y - 78f, paint
+                        )
+                    }
 
-                    // Target marker
-                    paint.color = Color.RED
-                    paint.style = Paint.Style.FILL
-                    canvas.drawCircle(x, y, 7f, paint)
+                    if (showWall) {
+                        paint.color = Color.MAGENTA
+                        paint.style = Paint.Style.STROKE
+                        paint.strokeWidth = 2f
+                        canvas.drawRect(
+                            x - 42f, y - 72f,
+                            x + 42f, y + 72f,
+                            paint
+                        )
+                    }
 
-                    // Label
-                    paint.color = Color.WHITE
-                    paint.textSize = 26f
-                    canvas.drawText("TARGET ${index + 1}", x - 55f, y - 78f, paint)
+                    if (showAim) {
+                        paint.color = Color.RED
+                        paint.style = Paint.Style.FILL
+                        canvas.drawCircle(x, y, 7f, paint)
+                    }
                 }
 
-                // Demo aim line
-                paint.color = Color.YELLOW
-                paint.strokeWidth = 3f
-                canvas.drawLine(cx, cy, cx - 180f, cy - 120f, paint)
+                if (showAim) {
+                    paint.color = Color.YELLOW
+                    paint.strokeWidth = 3f
+                    canvas.drawLine(
+                        cx, cy,
+                        cx - 180f, cy - 120f,
+                        paint
+                    )
+                }
             }
         }
 
@@ -88,6 +113,21 @@ class OverlayService : Service() {
         }
 
         windowManager.addView(overlay, params)
+    }
+
+    override fun onStartCommand(
+        intent: Intent?,
+        flags: Int,
+        startId: Int
+    ): Int {
+        showEsp = intent?.getBooleanExtra("esp", showEsp) ?: showEsp
+        showWall = intent?.getBooleanExtra("wall", showWall) ?: showWall
+        showAim = intent?.getBooleanExtra("aim", showAim) ?: showAim
+        showFov = intent?.getBooleanExtra("fov", showFov) ?: showFov
+        fovRadius = intent?.getFloatExtra("radius", fovRadius) ?: fovRadius
+
+        overlay?.invalidate()
+        return START_STICKY
     }
 
     override fun onDestroy() {
