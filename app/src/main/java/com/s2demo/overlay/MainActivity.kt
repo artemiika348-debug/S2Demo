@@ -15,6 +15,14 @@ import android.widget.SeekBar
 
 class MainActivity : Activity() {
 
+    private var esp = true
+    private var wall = true
+    private var aim = true
+    private var fov = true
+    private var radius = 150
+
+    private lateinit var status: TextView
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
@@ -30,41 +38,74 @@ class MainActivity : Activity() {
             textSize = 25f
             setTextColor(Color.GREEN)
         }
-
         layout.addView(title)
 
-        fun addToggle(label: String) {
-            val button = Button(this).apply {
-                text = "$label: OFF"
-                setOnClickListener {
-                    text = if (text.toString().endsWith("OFF")) {
-                        "$label: ON"
-                    } else {
-                        "$label: OFF"
-                    }
+        status = TextView(this).apply {
+            text = "Overlay settings"
+            textSize = 16f
+            setTextColor(Color.WHITE)
+        }
+        layout.addView(status)
+
+        fun updateOverlay() {
+            if (Settings.canDrawOverlays(this)) {
+                val intent = Intent(this, OverlayService::class.java).apply {
+                    putExtra("esp", esp)
+                    putExtra("wall", wall)
+                    putExtra("aim", aim)
+                    putExtra("fov", fov)
+                    putExtra("radius", radius.toFloat())
                 }
+                startService(intent)
+            }
+        }
+
+        fun addToggle(label: String, get: () -> Boolean, set: (Boolean) -> Unit) {
+            val button = Button(this)
+            fun refresh() {
+                button.text = "$label: ${if (get()) "ON" else "OFF"}"
+            }
+            refresh()
+            button.setOnClickListener {
+                set(!get())
+                refresh()
+                updateOverlay()
             }
             layout.addView(button)
         }
 
-        addToggle("ESP Demo")
-        addToggle("Wall Simulation")
-        addToggle("Aim Assist Demo")
-        addToggle("FOV Circle")
+        addToggle("ESP Demo", { esp }, { esp = it })
+        addToggle("Wall Simulation", { wall }, { wall = it })
+        addToggle("Aim Assist Demo", { aim }, { aim = it })
+        addToggle("FOV Circle", { fov }, { fov = it })
 
-        val radius = TextView(this).apply {
-            text = "FOV Radius"
+        val radiusLabel = TextView(this).apply {
+            text = "FOV Radius: $radius"
             textSize = 18f
             setTextColor(Color.WHITE)
         }
-
-        layout.addView(radius)
+        layout.addView(radiusLabel)
 
         val slider = SeekBar(this).apply {
             max = 300
-            progress = 120
+            progress = radius
         }
+        slider.setOnSeekBarChangeListener(
+            object : SeekBar.OnSeekBarChangeListener {
+                override fun onProgressChanged(
+                    seekBar: SeekBar?,
+                    progress: Int,
+                    fromUser: Boolean
+                ) {
+                    radius = progress
+                    radiusLabel.text = "FOV Radius: $radius"
+                    updateOverlay()
+                }
 
+                override fun onStartTrackingTouch(seekBar: SeekBar?) {}
+                override fun onStopTrackingTouch(seekBar: SeekBar?) {}
+            }
+        )
         layout.addView(slider)
 
         val start = Button(this).apply {
@@ -78,14 +119,20 @@ class MainActivity : Activity() {
                         )
                     )
                 } else {
-                    startService(
-                        Intent(this@MainActivity, OverlayService::class.java)
-                    )
+                    updateOverlay()
+                    status.text = "Demo overlay running"
                 }
             }
         }
-
         layout.addView(start)
+
         setContentView(layout)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (::status.isInitialized && Settings.canDrawOverlays(this)) {
+            status.text = "Overlay permission granted"
+        }
     }
 }
