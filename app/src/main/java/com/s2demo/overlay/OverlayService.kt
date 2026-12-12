@@ -1,3 +1,4 @@
+
 package com.s2demo.overlay
 
 import android.app.Service
@@ -27,18 +28,51 @@ class OverlayService : Service() {
             override fun onDraw(canvas: Canvas) {
                 super.onDraw(canvas)
 
-                paint.color = Color.GREEN
-                paint.style = Paint.Style.STROKE
-                paint.strokeWidth = 3f
-
                 val cx = width / 2f
                 val cy = height / 2f
 
-                canvas.drawRect(
-                    cx - 100, cy - 150,
-                    cx + 100, cy + 150, paint
+                // FOV circle
+                paint.color = Color.CYAN
+                paint.style = Paint.Style.STROKE
+                paint.strokeWidth = 3f
+                canvas.drawCircle(cx, cy, 150f, paint)
+
+                // Virtual targets
+                val targets = listOf(
+                    Pair(cx - 180f, cy - 120f),
+                    Pair(cx + 170f, cy - 60f),
+                    Pair(cx + 40f, cy + 180f)
                 )
-                canvas.drawCircle(cx, cy, 120f, paint)
+
+                targets.forEachIndexed { index, point ->
+                    val (x, y) = point
+
+                    // ESP box
+                    paint.color = Color.GREEN
+                    paint.style = Paint.Style.STROKE
+                    paint.strokeWidth = 4f
+
+                    canvas.drawRect(
+                        x - 35f, y - 65f,
+                        x + 35f, y + 65f,
+                        paint
+                    )
+
+                    // Target marker
+                    paint.color = Color.RED
+                    paint.style = Paint.Style.FILL
+                    canvas.drawCircle(x, y, 7f, paint)
+
+                    // Label
+                    paint.color = Color.WHITE
+                    paint.textSize = 26f
+                    canvas.drawText("TARGET ${index + 1}", x - 55f, y - 78f, paint)
+                }
+
+                // Demo aim line
+                paint.color = Color.YELLOW
+                paint.strokeWidth = 3f
+                canvas.drawLine(cx, cy, cx - 180f, cy - 120f, paint)
             }
         }
 
