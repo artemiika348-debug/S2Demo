@@ -14,5 +14,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "S2Demo"
+rootProject.name = "CounterHofes"
 include(":app")

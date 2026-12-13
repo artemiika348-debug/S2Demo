@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0a0e12">
+<title>CounterHofes</title>
+<style>
+:root{color-scheme:dark;--amber:#e5a84b;--panel:rgba(9,14,18,.88);--line:rgba(224,235,240,.15)}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#0a0e12;color:#edf1f2;font-family:Arial,Helvetica,sans-serif;touch-action:none;user-select:none}
+#scene{position:absolute;inset:0}canvas{display:block;width:100%;height:100%}
+#vignette{position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(0,0,0,.68),transparent 42%,transparent 72%,rgba(0,0,0,.25)),linear-gradient(0deg,rgba(0,0,0,.5),transparent 35%,rgba(0,0,0,.15))}
+#menu{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;padding:4.5vh 5vw 5vh;background:linear-gradient(90deg,rgba(5,9,12,.92),rgba(5,9,12,.52) 40%,transparent 75%)}
+.top{display:flex;justify-content:space-between;align-items:center}.brand{font-weight:900;letter-spacing:.18em;font-size:clamp(18px,3vw,34px)}.brand span{color:var(--amber)}.tag{font-size:10px;letter-spacing:.25em;color:#aab5bb;margin-top:5px}
+.profile{font-size:11px;color:#c0c9cd;letter-spacing:.12em;text-align:right}.profile b{color:var(--amber);display:block;font-size:14px;margin-top:5px}
+.content{display:flex;align-items:center;max-width:440px}.eyebrow{font-size:10px;letter-spacing:.3em;color:var(--amber);margin-bottom:12px}.headline{font-size:clamp(30px,5.5vw,66px);line-height:.95;font-weight:900;letter-spacing:-.04em;margin:0 0 16px}.desc{font-size:clamp(11px,1.5vw,14px);line-height:1.55;color:#aeb9bf;max-width:330px}
+.actions{display:flex;gap:10px;align-items:center;margin-top:26px}.btn{border:1px solid var(--line);background:rgba(255,255,255,.05);color:#eaf0f2;padding:14px 20px;font-size:11px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;min-width:130px}.btn.primary{background:var(--amber);color:#15191b;border-color:var(--amber);min-width:180px}.footer{display:flex;justify-content:space-between;align-items:end;color:#87949b;font-size:9px;letter-spacing:.16em}.nav{display:flex;gap:18px}.nav span{padding-bottom:5px;border-bottom:1px solid transparent}.nav span.active{color:var(--amber);border-color:var(--amber)}
+#hud{display:none;position:absolute;inset:0;pointer-events:none}.hudtop{position:absolute;top:3%;left:3%;right:3%;display:flex;justify-content:space-between;font-size:11px;letter-spacing:.15em;text-shadow:0 2px 4px #000}.stat{background:rgba(0,0,0,.45);padding:9px 12px;border:1px solid var(--line)}#crosshair{position:absolute;left:50%;top:50%;width:18px;height:18px;transform:translate(-50%,-50%)}#crosshair:before,#crosshair:after{content:"";position:absolute;background:#fff;box-shadow:0 0 4px #000}#crosshair:before{width:2px;height:18px;left:8px}#crosshair:after{height:2px;width:18px;top:8px}
+#stick{position:absolute;left:5%;bottom:8%;width:116px;height:116px;border:1px solid rgba(255,255,255,.35);border-radius:50%;background:rgba(0,0,0,.22);pointer-events:auto}#nub{position:absolute;left:34px;top:34px;width:46px;height:46px;border-radius:50%;background:rgba(229,168,75,.65);border:1px solid #f5ca83}
+#fire{position:absolute;right:6%;bottom:10%;width:78px;height:78px;border-radius:50%;border:2px solid rgba(255,255,255,.6);background:rgba(229,168,75,.8);color:#171a1c;font-weight:900;letter-spacing:.1em;pointer-events:auto}
+#aim{position:absolute;right:19%;bottom:12%;width:52px;height:52px;border-radius:50%;border:1px solid #ddd;background:rgba(0,0,0,.4);color:white;pointer-events:auto}
+#exit{position:absolute;right:3%;top:12%;pointer-events:auto;background:rgba(0,0,0,.5);border:1px solid var(--line);color:white;padding:8px 12px;font-size:10px;letter-spacing:.1em}
+#notice{position:absolute;left:50%;top:14%;transform:translateX(-50%);color:#f4d49c;font-size:10px;letter-spacing:.2em;text-shadow:0 2px 5px #000;white-space:nowrap}
+@media(min-aspect-ratio:1.9/1){#menu{padding-left:6vw}.content{max-width:500px}}
+</style>
+</head>
+<body>
+<div id="scene"></div><div id="vignette"></div>
+<section id="menu">
+ <header class="top"><div><div class="brand">COUNTER<span>HOFES</span></div><div class="tag">TACTICAL OPERATIONS // MOBILE</div></div><div class="profile">OPERATOR<b>RECRUIT&nbsp;&nbsp; • &nbsp;&nbsp;LEVEL 01</b></div></header>
+ <main class="content"><div><div class="eyebrow">SECTOR 04 / TRAINING DIVISION</div><h1 class="headline">DEPLOY.<br>ADAPT.<br><span style="color:var(--amber)">DOMINATE.</span></h1><p class="desc">Enter the training yard. Learn the lanes, control your aim and prepare for tactical operations.</p><div class="actions"><button class="btn primary" id="play">▶ &nbsp; PLAY</button><button class="btn" id="training">TRAINING</button></div></div></main>
+ <footer class="footer"><div class="nav"><span class="active">PLAY</span><span>ARSENAL</span><span>OPERATORS</span><span>SETTINGS</span></div><div>BUILD 0.1.0 &nbsp; / &nbsp; PRE-ALPHA</div></footer>
+</section>
+<section id="hud"><div class="hudtop"><div class="stat">TRAINING YARD&nbsp; / &nbsp; LIVE FIRE</div><div class="stat">HEALTH&nbsp; <b id="health">100</b> &nbsp; | &nbsp; AMMO&nbsp; <b id="ammo">30</b></div></div><div id="crosshair"></div><div id="notice">ELIMINATE THE TARGETS</div><div id="stick"><div id="nub"></div></div><button id="fire">FIRE</button><button id="aim">ADS</button><button id="exit">MENU</button></section>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js';
+const mount=document.querySelector('#scene');
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x84939a);scene.fog=new THREE.Fog(0x84939a,24,90);
+const camera=new THREE.PerspectiveCamera(72,innerWidth/innerHeight,.1,140);camera.position.set(0,1.7,7);
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;mount.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xc9dce8,0x35312b,2.0));const sun=new THREE.DirectionalLight(0xffe0b0,2.3);sun.position.set(-12,22,10);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
+const mat=(c,r=.85,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
+const concrete=mat(0x777d7c),dark=mat(0x343b3e),sand=mat(0x9c896b),metal=mat(0x59666a,.45,.65),orange=mat(0xc27b37),green=mat(0x46534a),black=mat(0x171b1d);
+function box(w,h,d,x,y,z,material,shadow=true){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);o.position.set(x,y,z);o.castShadow=shadow;o.receiveShadow=true;scene.add(o);return o}
+const floor=box(100,.3,100,0,-.18,0,mat(0x77736a));floor.receiveShadow=true;
+for(let i=-4;i<=4;i++){box(.035,.012,70,i*2,.0,0,mat(0x9a9587),false)}
+// perimeter walls and industrial sheds
+box(100,8,1,0,4,-28,concrete);box(100,8,1,0,4,28,concrete);box(1,8,56,-32,4,0,concrete);box(1,8,56,32,4,0,concrete);
+for(let i=0;i<5;i++){const x=-22+i*11;box(8,5,7,x,2.5,-19,dark);box(8.2,.25,7.2,x,5.1,-19,metal);box(2.2,2.7,.15,x,1.6,-15.4,black)}
+for(let i=0;i<7;i++){const x=-20+i*6.5;box(4.8,2.8,2.5,x,1.4,9,i%2?orange:green);box(4.9,.12,2.6,x,2.85,9,metal)}
+for(let i=0;i<12;i++){const x=-25+(i%6)*10,z=-7-Math.floor(i/6)*5;box(2.1,1.7,2.1,x,0.85,z,sand);box(2.12,.12,2.12,x,1.75,z,metal)}
+// light poles
+for(const x of [-25,-10,10,25]){box(.18,8,.18,x,4,-4,black);const lamp=new THREE.PointLight(0xffd49a,1.2,15);lamp.position.set(x,7.6,-4);scene.add(lamp)}
+// menu soldier mannequin
+const soldier=new THREE.Group();scene.add(soldier);soldier.position.set(5,0,-3);
+function part(parent,w,h,d,x,y,z,material){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);o.position.set(x,y,z);o.castShadow=true;parent.add(o);return o}
+part(soldier,.72,1.0,.38,0,1.35,0,green);part(soldier,.48,.5,.42,0,2.1,0,mat(0x9a9b91));part(soldier,.52,.24,.46,0,2.42,0,black);part(soldier,.22,.5,.24,-.43,1.3,0,green);part(soldier,.22,.5,.24,.43,1.3,0,green);part(soldier,.25,.78,.28,-.2,.45,0,dark);part(soldier,.25,.78,.28,.2,.45,0,dark);part(soldier,.16,.62,.18,.43,1.55,-.12,green);part(soldier,.12,.65,.12,.47,1.12,-.3,black);
+const rifle=part(soldier,.13,.12,1.15,.42,1.23,-.65,black);rifle.rotation.x=.06;
+let mode='menu',targets=[],ammo=30,clock=new THREE.Clock(),yaw=0,pitch=0,move={x:0,y:0},lookTouch=null,stickId=null,lastFire=0;
+function addTarget(x,z){const g=new THREE.Group();g.position.set(x,0,z);const body=new THREE.Mesh(new THREE.CylinderGeometry(.28,.34,1.1,8),mat(0x8d3e2e));body.position.y=1.05;body.castShadow=true;g.add(body);const head=new THREE.Mesh(new THREE.SphereGeometry(.23,10,8),mat(0xb7a58d));head.position.y=1.78;g.add(head);const plate=new THREE.Mesh(new THREE.BoxGeometry(.52,.38,.12),mat(0x252a2b));plate.position.set(0,1.12,.25);g.add(plate);scene.add(g);targets.push(g)}
+function startGame(){mode='game';document.querySelector('#menu').style.display='none';document.querySelector('#hud').style.display='block';camera.position.set(0,1.7,7);yaw=0;pitch=0;ammo=30;document.querySelector('#ammo').textContent=ammo;soldier.visible=false;targets.forEach(t=>scene.remove(t));targets=[];[-9,-3,4,10].forEach((x,i)=>addTarget(x,-12-(i%2)*5));}
+window.showMainMenu=()=>{mode='menu';document.querySelector('#hud').style.display='none';document.querySelector('#menu').style.display='flex';soldier.visible=true;};
+document.querySelector('#play').onclick=startGame;document.querySelector('#training').onclick=startGame;document.querySelector('#exit').onclick=window.showMainMenu;
+function fire(){if(mode!=='game'||performance.now()-lastFire<180)return;lastFire=performance.now();if(ammo<=0){document.querySelector('#notice').textContent='RELOAD REQUIRED';return}ammo--;document.querySelector('#ammo').textContent=ammo;const ray=new THREE.Raycaster();ray.setFromCamera(new THREE.Vector2(0,0),camera);const hits=ray.intersectObjects(targets,true);if(hits.length){let t=hits[0].object;while(t.parent&&!targets.includes(t))t=t.parent;if(targets.includes(t)){scene.remove(t);targets=targets.filter(v=>v!==t);document.querySelector('#notice').textContent='TARGET NEUTRALIZED';if(!targets.length)document.querySelector('#notice').textContent='AREA CLEAR — TRAINING COMPLETE';}}}
+document.querySelector('#fire').addEventListener('pointerdown',e=>{e.preventDefault();fire()});
+document.querySelector('#aim').addEventListener('pointerdown',()=>{camera.fov=48;camera.updateProjectionMatrix()});document.querySelector('#aim').addEventListener('pointerup',()=>{camera.fov=72;camera.updateProjectionMatrix()});
+const stick=document.querySelector('#stick'),nub=document.querySelector('#nub');
+stick.addEventListener('pointerdown',e=>{stickId=e.pointerId;stick.setPointerCapture(stickId);updateStick(e)});stick.addEventListener('pointermove',e=>{if(e.pointerId===stickId)updateStick(e)});function updateStick(e){const r=stick.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,dx=e.clientX-cx,dy=e.clientY-cy,len=Math.min(34,Math.hypot(dx,dy)),a=Math.atan2(dy,dx);move.x=Math.cos(a)*len/34;move.y=Math.sin(a)*len/34;nub.style.transform='translate('+Math.cos(a)*len+'px,'+Math.sin(a)*len+'px)'}function resetStick(){stickId=null;move={x:0,y:0};nub.style.transform='translate(0,0)'}stick.addEventListener('pointerup',resetStick);stick.addEventListener('pointercancel',resetStick);
+renderer.domElement.addEventListener('pointerdown',e=>{if(mode==='game'&&e.clientX>innerWidth*.28&&e.clientX<innerWidth*.76){lookTouch={id:e.pointerId,x:e.clientX,y:e.clientY};renderer.domElement.setPointerCapture(e.pointerId)}});renderer.domElement.addEventListener('pointermove',e=>{if(lookTouch&&e.pointerId===lookTouch.id){const dx=e.clientX-lookTouch.x,dy=e.clientY-lookTouch.y;yaw-=dx*.004;pitch=Math.max(-1.15,Math.min(1.15,pitch-dy*.0035));lookTouch.x=e.clientX;lookTouch.y=e.clientY}});renderer.domElement.addEventListener('pointerup',()=>lookTouch=null);renderer.domElement.addEventListener('pointercancel',()=>lookTouch=null);
+addEventListener('keydown',e=>{if(e.code==='KeyW')move.y=-1;if(e.code==='KeyS')move.y=1;if(e.code==='KeyA')move.x=-1;if(e.code==='KeyD')move.x=1;if(e.code==='Space')fire()});addEventListener('keyup',e=>{if(['KeyW','KeyS'].includes(e.code))move.y=0;if(['KeyA','KeyD'].includes(e.code))move.x=0});
+function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);if(mode==='menu'){soldier.position.y=Math.sin(performance.now()*.0012)*.035;soldier.rotation.y=Math.sin(performance.now()*.00045)*.08;camera.position.set(0,2.2,10);camera.lookAt(0,1.5,-7)}else{const forward=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw)),right=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));camera.position.addScaledVector(forward,-move.y*dt*5);camera.position.addScaledVector(right,move.x*dt*5);camera.position.x=THREE.MathUtils.clamp(camera.position.x,-29,29);camera.position.z=THREE.MathUtils.clamp(camera.position.z,-25,25);camera.rotation.order='YXZ';camera.rotation.y=yaw;camera.rotation.x=pitch;}renderer.render(scene,camera)}animate();
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.6))});
+</script>
+</body></html>
