@@ -5,6 +5,8 @@
     <application
         android:allowBackup="false"
         android:label="CounterHofes"
+        android:icon="@drawable/ic_launcher_ch"
+        android:roundIcon="@drawable/ic_launcher_ch"
         android:theme="@android:style/Theme.Material.Light.NoActionBar"
         android:usesCleartextTraffic="false">
         <activity
