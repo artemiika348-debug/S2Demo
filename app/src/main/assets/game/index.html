@@ -12,7 +12,7 @@
 #vignette{position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(0,0,0,.68),transparent 42%,transparent 72%,rgba(0,0,0,.25)),linear-gradient(0deg,rgba(0,0,0,.5),transparent 35%,rgba(0,0,0,.15))}
 #menu{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;padding:4.5vh 5vw 5vh;background:linear-gradient(90deg,rgba(5,9,12,.92),rgba(5,9,12,.52) 40%,transparent 75%)}
 .top{display:flex;justify-content:space-between;align-items:center}.brand{font-weight:900;letter-spacing:.18em;font-size:clamp(18px,3vw,34px)}.brand span{color:var(--amber)}.tag{font-size:10px;letter-spacing:.25em;color:#aab5bb;margin-top:5px}
-.profile{font-size:11px;color:#c0c9cd;letter-spacing:.12em;text-align:right}.profile b{color:var(--amber);display:block;font-size:14px;margin-top:5px}
+.profile{font-size:11px;color:#c0c9cd;letter-spacing:.12em;text-align:right;background:transparent;border:1px solid var(--line);padding:10px 14px}.profile b{color:var(--amber);display:block;font-size:14px;margin-top:5px}
 .content{display:flex;align-items:center;max-width:440px}.eyebrow{font-size:10px;letter-spacing:.3em;color:var(--amber);margin-bottom:12px}.headline{font-size:clamp(30px,5.5vw,66px);line-height:.95;font-weight:900;letter-spacing:-.04em;margin:0 0 16px}.desc{font-size:clamp(11px,1.5vw,14px);line-height:1.55;color:#aeb9bf;max-width:330px}
 .actions{display:flex;gap:10px;align-items:center;margin-top:26px}.btn{border:1px solid var(--line);background:rgba(255,255,255,.05);color:#eaf0f2;padding:14px 20px;font-size:11px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;min-width:130px}.btn.primary{background:var(--amber);color:#15191b;border-color:var(--amber);min-width:180px}.footer{display:flex;justify-content:space-between;align-items:end;color:#87949b;font-size:9px;letter-spacing:.16em}.nav{display:flex;gap:18px}.nav span{padding-bottom:5px;border-bottom:1px solid transparent}.nav span.active{color:var(--amber);border-color:var(--amber)}
 #hud{display:none;position:absolute;inset:0;pointer-events:none}.hudtop{position:absolute;top:3%;left:3%;right:3%;display:flex;justify-content:space-between;font-size:11px;letter-spacing:.15em;text-shadow:0 2px 4px #000}.stat{background:rgba(0,0,0,.45);padding:9px 12px;border:1px solid var(--line)}#crosshair{position:absolute;left:50%;top:50%;width:18px;height:18px;transform:translate(-50%,-50%)}#crosshair:before,#crosshair:after{content:"";position:absolute;background:#fff;box-shadow:0 0 4px #000}#crosshair:before{width:2px;height:18px;left:8px}#crosshair:after{height:2px;width:18px;top:8px}
@@ -21,19 +21,69 @@
 #aim{position:absolute;right:19%;bottom:12%;width:52px;height:52px;border-radius:50%;border:1px solid #ddd;background:rgba(0,0,0,.4);color:white;pointer-events:auto}
 #exit{position:absolute;right:3%;top:12%;pointer-events:auto;background:rgba(0,0,0,.5);border:1px solid var(--line);color:white;padding:8px 12px;font-size:10px;letter-spacing:.1em}
 #notice{position:absolute;left:50%;top:14%;transform:translateX(-50%);color:#f4d49c;font-size:10px;letter-spacing:.2em;text-shadow:0 2px 5px #000;white-space:nowrap}
+#accountLayer{display:none;position:absolute;inset:0;z-index:20;background:rgba(2,5,7,.82);align-items:center;justify-content:center;padding:18px}
+.authCard{width:min(440px,94vw);max-height:92vh;overflow:auto;background:rgba(12,18,22,.98);border:1px solid rgba(229,168,75,.48);padding:clamp(18px,4vw,30px);box-shadow:0 18px 70px #000}
+.authTitle{font-size:25px;font-weight:900;letter-spacing:.12em;margin:0 0 7px}.authSub{font-size:11px;color:#9eabb1;line-height:1.5;margin:0 0 20px}
+.authTabs{display:flex;gap:8px;margin-bottom:16px}.authTab{flex:1;background:#20292e;border:1px solid var(--line);padding:11px;color:#c8d0d4;font-size:10px;letter-spacing:.12em}.authTab.active{background:var(--amber);color:#161a1c;border-color:var(--amber);font-weight:900}
+.authField{display:block;color:#aab5bb;font-size:9px;letter-spacing:.16em;margin:12px 0 6px}.authInput{width:100%;height:43px;background:#080d10;border:1px solid #39454b;color:#f0f3f4;padding:0 12px;font-size:14px;outline:none;user-select:text;touch-action:auto}.authInput:focus{border-color:var(--amber)}
+.authActions{display:flex;gap:8px;margin-top:18px}.authActions .btn{flex:1}.authStatus{min-height:32px;color:#e5b96f;font-size:11px;line-height:1.4;margin-top:13px}.authClose{float:right;background:none;border:0;color:#aeb9bf;font-size:22px;padding:0 4px}
+#accountOpen{cursor:pointer}
 @media(min-aspect-ratio:1.9/1){#menu{padding-left:6vw}.content{max-width:500px}}
 </style>
 </head>
 <body>
 <div id="scene"></div><div id="vignette"></div>
 <section id="menu">
- <header class="top"><div><div class="brand">COUNTER<span>HOFES</span></div><div class="tag">TACTICAL OPERATIONS // MOBILE</div></div><div class="profile">OPERATOR<b>RECRUIT&nbsp;&nbsp; • &nbsp;&nbsp;LEVEL 01</b></div></header>
+ <header class="top"><div><div class="brand">COUNTER<span>HOFES</span></div><div class="tag">TACTICAL OPERATIONS // MOBILE</div></div><button class="profile" id="accountOpen">ACCOUNT<b id="operatorName">GUEST&nbsp; • &nbsp;SIGN IN</b></button></header>
  <main class="content"><div><div class="eyebrow">SECTOR 04 / TRAINING DIVISION</div><h1 class="headline">DEPLOY.<br>ADAPT.<br><span style="color:var(--amber)">DOMINATE.</span></h1><p class="desc">Enter the training yard. Learn the lanes, control your aim and prepare for tactical operations.</p><div class="actions"><button class="btn primary" id="play">▶ &nbsp; PLAY</button><button class="btn" id="training">TRAINING</button></div></div></main>
  <footer class="footer"><div class="nav"><span class="active">PLAY</span><span>ARSENAL</span><span>OPERATORS</span><span>SETTINGS</span></div><div>BUILD 0.1.0 &nbsp; / &nbsp; PRE-ALPHA</div></footer>
 </section>
 <section id="hud"><div class="hudtop"><div class="stat">TRAINING YARD&nbsp; / &nbsp; LIVE FIRE</div><div class="stat">HEALTH&nbsp; <b id="health">100</b> &nbsp; | &nbsp; AMMO&nbsp; <b id="ammo">30</b></div></div><div id="crosshair"></div><div id="notice">ELIMINATE THE TARGETS</div><div id="stick"><div id="nub"></div></div><button id="fire">FIRE</button><button id="aim">ADS</button><button id="exit">MENU</button></section>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js';
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
+import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail, updateProfile, onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
+
+// Create a Firebase project and paste its Web App config here to enable real online accounts.
+const firebaseConfig = {
+  apiKey: 'PASTE_FIREBASE_API_KEY',
+  authDomain: 'PASTE_PROJECT_ID.firebaseapp.com',
+  projectId: 'PASTE_PROJECT_ID',
+  appId: 'PASTE_FIREBASE_APP_ID'
+};
+const authConfigured = !firebaseConfig.apiKey.startsWith('PASTE_') && !firebaseConfig.projectId.startsWith('PASTE_');
+let auth = null;
+if (authConfigured) auth = getAuth(initializeApp(firebaseConfig));
+const accountLayer=document.querySelector('#accountLayer'), authStatus=document.querySelector('#authStatus');
+let authMode='register';
+function authMessage(message,isError=false){authStatus.textContent=message;authStatus.style.color=isError?'#ff8c78':'#e5b96f'}
+function setAuthMode(mode){authMode=mode;document.querySelector('#registerTab').classList.toggle('active',mode==='register');document.querySelector('#loginTab').classList.toggle('active',mode==='login');document.querySelector('#nicknameWrap').style.display=mode==='register'?'block':'none';document.querySelector('#authSubmit').textContent=mode==='register'?'CREATE ACCOUNT':'SIGN IN';document.querySelector('#authPassword').autocomplete=mode==='register'?'new-password':'current-password';authMessage(authConfigured?'Use your email and password to continue.':'Online accounts are not connected yet. Firebase setup is required.')}
+function openAccount(){accountLayer.style.display='flex';setAuthMode(authMode)}
+function closeAccount(){accountLayer.style.display='none'}
+document.querySelector('#accountOpen').addEventListener('click',openAccount);
+document.querySelector('#authClose').addEventListener('click',closeAccount);
+document.querySelector('#registerTab').addEventListener('click',()=>setAuthMode('register'));
+document.querySelector('#loginTab').addEventListener('click',()=>setAuthMode('login'));
+document.querySelector('#authSubmit').addEventListener('click',async()=>{
+ const email=document.querySelector('#authEmail').value.trim(),password=document.querySelector('#authPassword').value,nickname=document.querySelector('#authNickname').value.trim();
+ if(!authConfigured){authMessage('Account service is not configured. Firebase Web App keys must be added by the developer.',true);return}
+ if(!email||!password){authMessage('Enter your email and password.',true);return}
+ if(authMode==='register'&&(!nickname||nickname.length<3)){authMessage('Nickname must contain at least 3 characters.',true);return}
+ if(password.length<6){authMessage('Password must contain at least 6 characters.',true);return}
+ const submit=document.querySelector('#authSubmit');submit.disabled=true;
+ try{
+  if(authMode==='register'){const credential=await createUserWithEmailAndPassword(auth,email,password);await updateProfile(credential.user,{displayName:nickname});authMessage('Account created. Welcome, '+nickname+'.');}
+  else{await signInWithEmailAndPassword(auth,email,password);authMessage('Signed in successfully.');}
+  setTimeout(closeAccount,900);
+ }catch(error){const messages={ 'auth/email-already-in-use':'This email is already registered.','auth/invalid-email':'Enter a valid email address.','auth/weak-password':'Choose a stronger password.','auth/invalid-credential':'Incorrect email or password.','auth/network-request-failed':'Network error. Check your internet connection.'};authMessage(messages[error.code]||error.message,true)}
+ finally{submit.disabled=false}
+});
+document.querySelector('#authReset').addEventListener('click',async()=>{
+ const email=document.querySelector('#authEmail').value.trim();if(!authConfigured){authMessage('Firebase setup is required before password reset can work.',true);return}if(!email){authMessage('Enter your email first.',true);return}
+ try{await sendPasswordResetEmail(auth,email);authMessage('Password reset email sent. Check your inbox.')}catch(error){authMessage(error.message,true)}
+});
+if(authConfigured)onAuthStateChanged(auth,user=>{document.querySelector('#operatorName').textContent=user?(user.displayName||user.email||'OPERATOR')+' • ONLINE':'GUEST • SIGN IN'});
+
 const mount=document.querySelector('#scene');
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x84939a);scene.fog=new THREE.Fog(0x84939a,24,90);
 const camera=new THREE.PerspectiveCamera(72,innerWidth/innerHeight,.1,140);camera.position.set(0,1.7,7);
