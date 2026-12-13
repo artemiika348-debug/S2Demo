@@ -37,12 +37,12 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.m
 const mount=document.querySelector('#scene');
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x84939a);scene.fog=new THREE.Fog(0x84939a,24,90);
 const camera=new THREE.PerspectiveCamera(72,innerWidth/innerHeight,.1,140);camera.position.set(0,1.7,7);
-const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;mount.appendChild(renderer.domElement);
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.useLegacyLights=false;mount.appendChild(renderer.domElement);
 scene.add(new THREE.HemisphereLight(0xc9dce8,0x35312b,2.0));const sun=new THREE.DirectionalLight(0xffe0b0,2.3);sun.position.set(-12,22,10);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
 const mat=(c,r=.85,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
 const concrete=mat(0x777d7c),dark=mat(0x343b3e),sand=mat(0x9c896b),metal=mat(0x59666a,.45,.65),orange=mat(0xc27b37),green=mat(0x46534a),black=mat(0x171b1d);
 function box(w,h,d,x,y,z,material,shadow=true){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);o.position.set(x,y,z);o.castShadow=shadow;o.receiveShadow=true;scene.add(o);return o}
-const floor=box(100,.3,100,0,-.18,0,mat(0x77736a));floor.receiveShadow=true;
+const floor=box(100,.3,100,0,-.18,0,floorMat);floor.receiveShadow=true;
 for(let i=-4;i<=4;i++){box(.035,.012,70,i*2,.0,0,mat(0x9a9587),false)}
 // perimeter walls and industrial sheds
 box(100,8,1,0,4,-28,concrete);box(100,8,1,0,4,28,concrete);box(1,8,56,-32,4,0,concrete);box(1,8,56,32,4,0,concrete);
@@ -51,13 +51,34 @@ for(let i=0;i<7;i++){const x=-20+i*6.5;box(4.8,2.8,2.5,x,1.4,9,i%2?orange:green)
 for(let i=0;i<12;i++){const x=-25+(i%6)*10,z=-7-Math.floor(i/6)*5;box(2.1,1.7,2.1,x,0.85,z,sand);box(2.12,.12,2.12,x,1.75,z,metal)}
 // light poles
 for(const x of [-25,-10,10,25]){box(.18,8,.18,x,4,-4,black);const lamp=new THREE.PointLight(0xffd49a,1.2,15);lamp.position.set(x,7.6,-4);scene.add(lamp)}
-// menu soldier mannequin
+// Environmental detail pass: drainage, wear, pipes, warning paint and industrial clutter
+const yellow=mat(0xd0a33d,.82),stripe=mat(0x25282a),glass=new THREE.MeshStandardMaterial({color:0x9bb7bd,metalness:.55,roughness:.18,transparent:true,opacity:.48});
+for(let z=-24;z<=24;z+=4){box(.045,.018,.7,-31.35,.012,z,yellow,false);box(.045,.018,.7,31.35,.012,z,yellow,false)}
+// cracked-looking expansion joints and hazard lanes
+for(let z=-22;z<25;z+=9){box(13,.018,.07,0,.012,z,stripe,false);for(let x=-6;x<=6;x+=1.2)box(.48,.02,.1,x,.025,z,yellow,false)}
+// rusted overhead pipe runs with brackets
+for(const side of [-1,1]){const pipe=new THREE.Mesh(new THREE.CylinderGeometry(.13,.13,48,12),metal);pipe.rotation.x=Math.PI/2;pipe.position.set(side*29,5.8,0);pipe.castShadow=true;scene.add(pipe);for(let z=-22;z<=22;z+=5)box(.22,.55,.22,side*29,5.45,z,dark)}
+// vents, window frames, wall-mounted lamps and signs
+for(let i=0;i<5;i++){const x=-22+i*11;box(2.4,1.15,.12,x,3.55,-15.35,glass);for(let dx of [-1.25,1.25])box(.08,1.3,.16,x+dx,3.55,-15.25,metal);for(let k=0;k<5;k++)box(2.35,.045,.18,x,3.05+k*.22,-15.2,metal)}
+for(let i=0;i<4;i++){const x=-18+i*12;box(1.7,.75,.12,x,6.1,-27.35,black);box(1.45,.48,.08,x,6.1,-27.25,yellow);const txt=box(.08,.38,.04,x-.48,6.1,-27.18,stripe);txt.rotation.z=.1}
+for(const x of [-24,-8,8,24]){box(.12,.12,.12,x,6.9,-4,yellow);const glow=new THREE.PointLight(0xffc879,2.1,13);glow.position.set(x,6.6,-4);scene.add(glow)}
+// barrels, pallets, cable reels and scattered debris
+for(const [x,z] of [[-27,5],[-25,7],[27,-10],[24,-12],[-4,-23],[5,-23]]){const barrel=new THREE.Mesh(new THREE.CylinderGeometry(.42,.42,1.15,16),mat(0x59635e,.62,.48));barrel.position.set(x,.58,z);barrel.castShadow=true;scene.add(barrel);for(const y of [.22,.88]){const hoop=new THREE.Mesh(new THREE.TorusGeometry(.425,.035,6,16),metal);hoop.rotation.x=Math.PI/2;hoop.position.set(x,y,z);scene.add(hoop)}}
+for(const [x,z] of [[-15,4],[15,5],[-28,-17],[28,17]]){box(2.2,.22,1.5,x,.12,z,sand);for(let i=0;i<5;i++)box(.12,.32,1.5,x-1+i*.5,.38,z,dark)}
+for(let i=0;i<26;i++){const x=-28+Math.random()*56,z=-25+Math.random()*50;if(Math.abs(x)>8||Math.abs(z)>8){const debris=box(.12+Math.random()*.25,.035,.08+Math.random()*.2,x,.02,z, i%3?dark:orange,false);debris.rotation.y=Math.random()*Math.PI}}
+\n// menu soldier mannequin
 const soldier=new THREE.Group();scene.add(soldier);soldier.position.set(5,0,-3);
 function part(parent,w,h,d,x,y,z,material){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);o.position.set(x,y,z);o.castShadow=true;parent.add(o);return o}
 part(soldier,.72,1.0,.38,0,1.35,0,green);part(soldier,.48,.5,.42,0,2.1,0,mat(0x9a9b91));part(soldier,.52,.24,.46,0,2.42,0,black);part(soldier,.22,.5,.24,-.43,1.3,0,green);part(soldier,.22,.5,.24,.43,1.3,0,green);part(soldier,.25,.78,.28,-.2,.45,0,dark);part(soldier,.25,.78,.28,.2,.45,0,dark);part(soldier,.16,.62,.18,.43,1.55,-.12,green);part(soldier,.12,.65,.12,.47,1.12,-.3,black);
+part(soldier,.76,.2,.43,0,1.72,.02,dark); // tactical chest rig
+for(let i=0;i<4;i++)part(soldier,.12,.25,.08,-.24+i*.16,1.72,-.25,orange);
+part(soldier,.18,.18,.2,-.39,1.95,-.12,black); // radio
+part(soldier,.22,.14,.12,.28,1.95,-.12,metal);
+part(soldier,.52,.08,.5,0,2.53,0,green); // helmet rim
+part(soldier,.12,.16,.12,-.25,2.1,-.19,black);part(soldier,.12,.16,.12,.25,2.1,-.19,black);
 const rifle=part(soldier,.13,.12,1.15,.42,1.23,-.65,black);rifle.rotation.x=.06;
 let mode='menu',targets=[],ammo=30,clock=new THREE.Clock(),yaw=0,pitch=0,move={x:0,y:0},lookTouch=null,stickId=null,lastFire=0;
-function addTarget(x,z){const g=new THREE.Group();g.position.set(x,0,z);const body=new THREE.Mesh(new THREE.CylinderGeometry(.28,.34,1.1,8),mat(0x8d3e2e));body.position.y=1.05;body.castShadow=true;g.add(body);const head=new THREE.Mesh(new THREE.SphereGeometry(.23,10,8),mat(0xb7a58d));head.position.y=1.78;g.add(head);const plate=new THREE.Mesh(new THREE.BoxGeometry(.52,.38,.12),mat(0x252a2b));plate.position.set(0,1.12,.25);g.add(plate);scene.add(g);targets.push(g)}
+function addTarget(x,z){const g=new THREE.Group();g.position.set(x,0,z);const body=new THREE.Mesh(new THREE.CylinderGeometry(.3,.37,1.12,10),new THREE.MeshStandardMaterial({color:0x76513e,roughness:.9}));body.position.y=1.05;body.castShadow=true;g.add(body);const head=new THREE.Mesh(new THREE.SphereGeometry(.23,10,8),mat(0xb7a58d));head.position.y=1.78;g.add(head);const helmet=new THREE.Mesh(new THREE.SphereGeometry(.245,10,7,0,Math.PI*2,0,Math.PI/2),black);helmet.position.y=1.94;g.add(helmet);const plate=new THREE.Mesh(new THREE.BoxGeometry(.52,.38,.12),mat(0x252a2b));plate.position.set(0,1.12,.25);g.add(plate);scene.add(g);targets.push(g)}
 function startGame(){mode='game';document.querySelector('#menu').style.display='none';document.querySelector('#hud').style.display='block';camera.position.set(0,1.7,7);yaw=0;pitch=0;ammo=30;document.querySelector('#ammo').textContent=ammo;soldier.visible=false;targets.forEach(t=>scene.remove(t));targets=[];[-9,-3,4,10].forEach((x,i)=>addTarget(x,-12-(i%2)*5));}
 window.showMainMenu=()=>{mode='menu';document.querySelector('#hud').style.display='none';document.querySelector('#menu').style.display='flex';soldier.visible=true;};
 document.querySelector('#play').onclick=startGame;document.querySelector('#training').onclick=startGame;document.querySelector('#exit').onclick=window.showMainMenu;
