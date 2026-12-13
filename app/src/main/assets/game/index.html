@@ -104,7 +104,7 @@ const camera=new THREE.PerspectiveCamera(72,innerWidth/innerHeight,.1,140);camer
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.useLegacyLights=false;mount.appendChild(renderer.domElement);
 scene.add(new THREE.HemisphereLight(0xc9dce8,0x35312b,2.0));const sun=new THREE.DirectionalLight(0xffe0b0,2.3);sun.position.set(-12,22,10);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
 const mat=(c,r=.85,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
-const concrete=mat(0x777d7c),dark=mat(0x343b3e),sand=mat(0x9c896b),metal=mat(0x59666a,.45,.65),orange=mat(0xc27b37),green=mat(0x46534a),black=mat(0x171b1d);
+const concrete=mat(0x777d7c),dark=mat(0x343b3e),sand=mat(0x9c896b),metal=mat(0x59666a,.45,.65),orange=mat(0xc27b37),green=mat(0x46534a),black=mat(0x171b1d),floorMat=mat(0x555b59,.98);
 function box(w,h,d,x,y,z,material,shadow=true){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);o.position.set(x,y,z);o.castShadow=shadow;o.receiveShadow=true;scene.add(o);return o}
 const floor=box(100,.3,100,0,-.18,0,floorMat);floor.receiveShadow=true;
 for(let i=-4;i<=4;i++){box(.035,.012,70,i*2,.0,0,mat(0x9a9587),false)}
@@ -130,7 +130,8 @@ for(const x of [-24,-8,8,24]){box(.12,.12,.12,x,6.9,-4,yellow);const glow=new TH
 for(const [x,z] of [[-27,5],[-25,7],[27,-10],[24,-12],[-4,-23],[5,-23]]){const barrel=new THREE.Mesh(new THREE.CylinderGeometry(.42,.42,1.15,16),mat(0x59635e,.62,.48));barrel.position.set(x,.58,z);barrel.castShadow=true;scene.add(barrel);for(const y of [.22,.88]){const hoop=new THREE.Mesh(new THREE.TorusGeometry(.425,.035,6,16),metal);hoop.rotation.x=Math.PI/2;hoop.position.set(x,y,z);scene.add(hoop)}}
 for(const [x,z] of [[-15,4],[15,5],[-28,-17],[28,17]]){box(2.2,.22,1.5,x,.12,z,sand);for(let i=0;i<5;i++)box(.12,.32,1.5,x-1+i*.5,.38,z,dark)}
 for(let i=0;i<26;i++){const x=-28+Math.random()*56,z=-25+Math.random()*50;if(Math.abs(x)>8||Math.abs(z)>8){const debris=box(.12+Math.random()*.25,.035,.08+Math.random()*.2,x,.02,z, i%3?dark:orange,false);debris.rotation.y=Math.random()*Math.PI}}
-\n// menu soldier mannequin
+
+// menu soldier mannequin
 const soldier=new THREE.Group();scene.add(soldier);soldier.position.set(5,0,-3);
 function part(parent,w,h,d,x,y,z,material){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);o.position.set(x,y,z);o.castShadow=true;parent.add(o);return o}
 part(soldier,.72,1.0,.38,0,1.35,0,green);part(soldier,.48,.5,.42,0,2.1,0,mat(0x9a9b91));part(soldier,.52,.24,.46,0,2.42,0,black);part(soldier,.22,.5,.24,-.43,1.3,0,green);part(soldier,.22,.5,.24,.43,1.3,0,green);part(soldier,.25,.78,.28,-.2,.45,0,dark);part(soldier,.25,.78,.28,.2,.45,0,dark);part(soldier,.16,.62,.18,.43,1.55,-.12,green);part(soldier,.12,.65,.12,.47,1.12,-.3,black);
