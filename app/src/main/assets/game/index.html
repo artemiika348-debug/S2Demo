@@ -38,6 +38,20 @@
  <main class="content"><div><div class="eyebrow">SECTOR 04 / TRAINING DIVISION</div><h1 class="headline">DEPLOY.<br>ADAPT.<br><span style="color:var(--amber)">DOMINATE.</span></h1><p class="desc">Enter the training yard. Learn the lanes, control your aim and prepare for tactical operations.</p><div class="actions"><button class="btn primary" id="play">▶ &nbsp; PLAY</button><button class="btn" id="training">TRAINING</button></div></div></main>
  <footer class="footer"><div class="nav"><span class="active">PLAY</span><span>ARSENAL</span><span>OPERATORS</span><span>SETTINGS</span></div><div>BUILD 0.1.0 &nbsp; / &nbsp; PRE-ALPHA</div></footer>
 </section>
+<section id="accountLayer" aria-label="Account">
+ <div class="authCard">
+  <button class="authClose" id="authClose" aria-label="Close">×</button>
+  <div class="eyebrow">COUNTERHOFES // PLAYER ID</div>
+  <h2 class="authTitle">OPERATOR ACCOUNT</h2>
+  <p class="authSub">Create an online profile or sign in to keep your operator identity across devices.</p>
+  <div class="authTabs"><button class="authTab active" id="registerTab">REGISTER</button><button class="authTab" id="loginTab">SIGN IN</button></div>
+  <div id="nicknameWrap"><label class="authField" for="authNickname">OPERATOR NAME</label><input class="authInput" id="authNickname" maxlength="20" autocomplete="nickname" placeholder="Your nickname"></div>
+  <label class="authField" for="authEmail">EMAIL</label><input class="authInput" id="authEmail" type="email" autocomplete="email" placeholder="name@example.com">
+  <label class="authField" for="authPassword">PASSWORD</label><input class="authInput" id="authPassword" type="password" autocomplete="new-password" placeholder="At least 6 characters">
+  <div class="authActions"><button class="btn primary" id="authSubmit">CREATE ACCOUNT</button><button class="btn" id="authReset">RESET PASSWORD</button></div>
+  <div class="authStatus" id="authStatus" role="status">Online account service needs to be configured before first use.</div>
+ </div>
+</section>
 <section id="hud"><div class="hudtop"><div class="stat">TRAINING YARD&nbsp; / &nbsp; LIVE FIRE</div><div class="stat">HEALTH&nbsp; <b id="health">100</b> &nbsp; | &nbsp; AMMO&nbsp; <b id="ammo">30</b></div></div><div id="crosshair"></div><div id="notice">ELIMINATE THE TARGETS</div><div id="stick"><div id="nub"></div></div><button id="fire">FIRE</button><button id="aim">ADS</button><button id="exit">MENU</button></section>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js';
