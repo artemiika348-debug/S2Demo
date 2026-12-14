@@ -9,6 +9,25 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 
 class MainActivity : Activity() {
+
+    private inner class DisplayBridge {
+        @android.webkit.JavascriptInterface
+        fun setPreferredRefreshRate(rate: Int) {
+            runOnUiThread {
+                if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.M) {
+                    val modes = windowManager.defaultDisplay.supportedModes
+                    val target = if (rate >= 120) 120f else 60f
+                    val chosen = modes.minByOrNull { kotlin.math.abs(it.refreshRate - target) }
+                    if (chosen != null) {
+                        val params = window.attributes
+                        params.preferredDisplayModeId = chosen.modeId
+                        window.attributes = params
+                    }
+                }
+            }
+        }
+    }
+
     private lateinit var gameView: WebView
 
     @Suppress("DEPRECATION")
@@ -34,6 +53,7 @@ class MainActivity : Activity() {
             settings.domStorageEnabled = true
             settings.allowFileAccess = true
             settings.allowContentAccess = true
+            addJavascriptInterface(DisplayBridge(), "CounterHofesDisplay")
             webChromeClient = WebChromeClient()
             webViewClient = WebViewClient()
         }
