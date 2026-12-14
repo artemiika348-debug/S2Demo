@@ -181,14 +181,70 @@ part(soldier,.22,.14,.12,.28,1.95,-.12,metal);
 part(soldier,.52,.08,.5,0,2.53,0,green); // helmet rim
 part(soldier,.12,.16,.12,-.25,2.1,-.19,black);part(soldier,.12,.16,.12,.25,2.1,-.19,black);
 const rifle=part(soldier,.13,.12,1.15,.42,1.23,-.65,black);rifle.rotation.x=.06;
- // Original first-person rifle view model, attached to the camera
- const weapon=new THREE.Group();camera.add(weapon);weapon.position.set(.38,-.34,-.72);weapon.rotation.set(-.04,-.08,.015);
- const gunDark=mat(0x171b1c,.48,.62),gunMetal=mat(0x41494b,.32,.78),gunRubber=mat(0x242729,.92),gunAccent=mat(0x80613b,.72,.18);
- function gunBox(w,h,d,x,y,z,material){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);o.position.set(x,y,z);weapon.add(o);return o}
- gunBox(.16,.18,.72,0,0,0,gunDark);gunBox(.19,.12,.34,0,.015,-.39,gunMetal);gunBox(.13,.25,.19,0,-.17,-.08,gunRubber);gunBox(.11,.34,.16,0,-.24,-.08,gunDark);
- gunBox(.13,.12,.42,0,.015,.48,gunMetal);gunBox(.09,.1,.16,0,.08,.23,gunDark);gunBox(.055,.055,.48,0,.105,-.05,gunMetal);gunBox(.07,.09,.16,0,.12,-.22,gunDark);
- const barrelGeo=new THREE.CylinderGeometry(.035,.035,.42,10);const barrel=new THREE.Mesh(barrelGeo,gunMetal);barrel.rotation.x=Math.PI/2;barrel.position.set(0,.015,.82);weapon.add(barrel);
- const muzzleFlash=new THREE.Mesh(new THREE.ConeGeometry(.095,.28,8),new THREE.MeshBasicMaterial({color:0xffc15c,transparent:true,opacity:.9}));muzzleFlash.rotation.x=-Math.PI/2;muzzleFlash.position.set(0,.015,1.05);muzzleFlash.visible=false;weapon.add(muzzleFlash);let muzzleUntil=0;
+ // Detailed original first-person tactical rifle view model.
+ // The muzzle points into the scene (-Z); the stock and grip sit closer to the operator.
+ const weapon=new THREE.Group();camera.add(weapon);weapon.position.set(.39,-.36,-.72);weapon.rotation.set(-.035,-.075,.012);
+ const gunDark=new THREE.MeshStandardMaterial({color:0x171b1c,roughness:.48,metalness:.68});
+ const gunSteel=new THREE.MeshStandardMaterial({color:0x4a5355,roughness:.32,metalness:.82});
+ const gunPoly=new THREE.MeshStandardMaterial({color:0x252a29,roughness:.88,metalness:.08});
+ const gunGrip=new THREE.MeshStandardMaterial({color:0x343936,roughness:.96,metalness:.02});
+ const gunMark=new THREE.MeshStandardMaterial({color:0x8c704a,roughness:.7,metalness:.25});
+ const gunGlass=new THREE.MeshStandardMaterial({color:0x8bb5bd,roughness:.12,metalness:.45,transparent:true,opacity:.72});
+ function gunBox(w,h,d,x,y,z,material,bevel=0){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);o.position.set(x,y,z);weapon.add(o);return o}
+ function gunCylinder(radius,length,x,y,z,material,radial=12){const o=new THREE.Mesh(new THREE.CylinderGeometry(radius,radius,length,radial),material);o.rotation.x=Math.PI/2;o.position.set(x,y,z);weapon.add(o);return o}
+ function gunBar(w,h,d,x,y,z,material){const o=gunBox(w,h,d,x,y,z,material);return o}
+ // Receiver, upper cover, and rear stock.
+ gunBox(.17,.17,.48,0,0,.06,gunDark);
+ gunBox(.175,.065,.49,0,.105,.055,gunSteel);
+ gunBox(.15,.115,.31,0,-.015,.37,gunPoly);
+ gunBox(.17,.12,.32,0,.025,.59,gunGrip);
+ gunBox(.18,.13,.12,0,.02,.78,gunDark);
+ gunBox(.19,.035,.28,0,.09,.59,gunPoly);
+ // Shoulder stock with cheek rest and butt plate.
+ gunBox(.19,.22,.28,0,-.005,.83,gunGrip);
+ gunBox(.205,.245,.045,0,-.005,.99,gunDark);
+ gunBox(.16,.045,.22,0,.115,.81,gunPoly);
+ // Pistol grip and trigger guard.
+ const grip=gunBox(.115,.29,.15,0,-.205,.22,gunGrip);grip.rotation.x=-.22;grip.rotation.z=-.08;
+ gunBox(.16,.035,.16,0,-.12,.115,gunDark);
+ const trigger=new THREE.Mesh(new THREE.TorusGeometry(.075,.012,6,12,Math.PI),gunSteel);trigger.rotation.z=Math.PI;trigger.position.set(0,-.12,-.005);weapon.add(trigger);
+ // Magazine, slightly forward-curved profile built from layered segments.
+ gunBox(.12,.12,.16,0,-.12,-.12,gunDark);
+ const mag=gunBox(.115,.31,.16,0,-.29,-.16,gunGrip);mag.rotation.x=-.12;
+ gunBox(.12,.045,.17,0,-.45,-.17,gunDark);
+ // Handguard, heat shield ribs, and top Picatinny rail.
+ gunBox(.155,.145,.49,0,.005,-.39,gunPoly);
+ gunBox(.17,.035,.43,0,.095,-.39,gunSteel);
+ for(let i=0;i<9;i++){const z=-.58+i*.047;gunBox(.17,.018,.018,0,-.018,z,gunSteel);gunBox(.018,.11,.025,-.079,.005,z,gunSteel);gunBox(.018,.11,.025,.079,.005,z,gunSteel)}
+ gunBox(.055,.035,.9,0,.135,-.23,gunDark);
+ for(let i=0;i<13;i++)gunBox(.018,.012,.045,0,.159,-.61+i*.064,gunSteel);
+ // Barrel, gas tube and a vented muzzle brake.
+ gunCylinder(.033,.57,0,.015,-.88,gunSteel,14);
+ gunCylinder(.048,.34,0,.075,-.53,gunDark,12);
+ gunCylinder(.049,.12,0,.015,-1.18,gunDark,12);
+ gunCylinder(.037,.045,0,.015,-1.26,gunSteel,12);
+ for(let i=0;i<4;i++){const hole=gunCylinder(.009,.012,0,.015,-1.19+i*.025,gunDark,8);hole.scale.set(1,1,1)}
+ // Front post sight, rear aperture, and compact red-dot optic.
+ gunBox(.035,.13,.045,0,.14,-.94,gunDark);
+ gunBox(.12,.025,.08,0,.205,-.94,gunSteel);
+ gunBox(.11,.07,.07,0,.185,.16,gunDark);
+ gunBox(.13,.035,.09,0,.24,.16,gunSteel);
+ gunBox(.105,.12,.075,0,.31,.16,gunDark);
+ gunBox(.075,.075,.012,0,.31,.115,gunGlass);
+ gunBox(.018,.018,.012,0,.31,.105,gunMark);
+ // Ejection port, charging handle, selector and small hardware.
+ gunBox(.012,.065,.17,.091,.015,.015,gunSteel);
+ gunBox(.025,.025,.12,.105,.07,.19,gunDark);
+ gunCylinder(.018,.07,.105,-.045,.22,gunSteel,8);
+ gunBox(.012,.07,.08,-.091,-.025,.16,gunMark);
+ for(let i=0;i<3;i++)gunBox(.012,.018,.035,.092,-.025+i*.035,-.12,gunSteel);
+ // Sling mounts and a subtle fabric sling loop.
+ gunBox(.025,.04,.055,-.09,-.08,.72,gunSteel);
+ gunBox(.025,.04,.055,.09,-.08,-.48,gunSteel);
+ const sling=new THREE.Mesh(new THREE.TorusGeometry(.22,.012,5,28,Math.PI*.78),gunGrip);sling.rotation.y=Math.PI/2;sling.rotation.z=.3;sling.position.set(-.13,-.12,.22);weapon.add(sling);
+ // Muzzle flash is hidden until firing.
+ const muzzleFlash=new THREE.Mesh(new THREE.ConeGeometry(.105,.32,9),new THREE.MeshBasicMaterial({color:0xffc15c,transparent:true,opacity:.92}));
+ muzzleFlash.rotation.x=Math.PI/2;muzzleFlash.position.set(0,.015,-1.42);muzzleFlash.visible=false;weapon.add(muzzleFlash);let muzzleUntil=0;
  
 let mode='menu',targets=[],ammo=30,clock=new THREE.Clock(),yaw=0,pitch=0,move={x:0,y:0},lookTouch=null,stickId=null,lastFire=0;
 function addTarget(x,z){const g=new THREE.Group();g.position.set(x,0,z);const body=new THREE.Mesh(new THREE.CylinderGeometry(.3,.37,1.12,10),new THREE.MeshStandardMaterial({color:0x76513e,roughness:.9}));body.position.y=1.05;body.castShadow=true;g.add(body);const head=new THREE.Mesh(new THREE.SphereGeometry(.23,10,8),mat(0xb7a58d));head.position.y=1.78;g.add(head);const helmet=new THREE.Mesh(new THREE.SphereGeometry(.245,10,7,0,Math.PI*2,0,Math.PI/2),black);helmet.position.y=1.94;g.add(helmet);const plate=new THREE.Mesh(new THREE.BoxGeometry(.52,.38,.12),mat(0x252a2b));plate.position.set(0,1.12,.25);g.add(plate);scene.add(g);targets.push(g)}
