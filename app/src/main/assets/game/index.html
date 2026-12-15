@@ -86,7 +86,7 @@
 /* Faster first paint and clearer loading feedback */
 #chLoader{transition:opacity .25s ease,visibility .25s ease}
 .chLoadSub{max-width:80vw;text-align:center}
-</style>
+.mapPicker{margin:0 0 13px;max-width:550px}.mapPickerLabel{font-size:8px;letter-spacing:.2em;color:#aab3b6;margin-bottom:6px}.mapCards{display:flex;gap:7px}.mapCard{flex:1;min-width:0;text-align:left;padding:9px 10px;background:rgba(10,15,18,.82);border:1px solid #ffffff27;color:#e8e8e2;display:flex;flex-direction:column;gap:5px}.mapCard b{font-size:10px;letter-spacing:.14em}.mapCard small{font-size:6px;letter-spacing:.12em;color:#8e9ba0}.mapCard.activeMap{border-color:#dba34c;background:linear-gradient(135deg,#dba34c2b,#0b1115dd);box-shadow:inset 0 0 16px #dba34c12}@media(max-width:700px){.mapCard{padding:7px 6px}.mapCard b{font-size:8px}.mapCard small{font-size:5px}}</style>
 </head>
 <body>
 <div id="chLoader" role="status" aria-label="Loading CounterHofes"><div class="chMark">CH</div><div class="chLoadTitle">COUNTERHOFES</div><div class="chLoadSub">INITIALIZING TACTICAL SYSTEMS</div><div class="chProgress"><i></i></div><div class="chLoadFoot">PREPARING THE BATTLEFIELD</div></div>
@@ -100,6 +100,7 @@
  <main class="menuPages">
   <section class="menuPage activePage" id="playPage">
    <div class="playCopy"><div class="eyebrow"><span class="livePip"></span> PREMIER • SEASON 01</div><div class="heroKicker">TACTICAL<br>WARFARE</div><h1 class="headline">YOUR NEXT<br><em>MISSION.</em></h1><p class="desc">Assemble your squad. Choose your side. Enter the battlefield.</p>
+    <div class="mapPicker"><div class="mapPickerLabel">SELECT MAP</div><div class="mapCards"><button class="mapCard activeMap" data-map="dust2"><b>DUST II</b><small>DESERT • CLASSIC</small></button><button class="mapCard" data-map="mirage"><b>MIRAGE</b><small>URBAN • MID CONTROL</small></button><button class="mapCard" data-map="inferno"><b>INFERNO</b><small>ITALIAN • CLOSE QUARTERS</small></button></div></div>
     <div class="modeTiles"><button class="modeTile chosenMode" data-mode="match"><b>01</b><span>COMPETITIVE</span><small>5V5 • RANKED MATCH</small></button><button class="modeTile" data-mode="training"><b>02</b><span>TRAINING</span><small>WEAPON PRACTICE</small></button><button class="modeTile" data-mode="demolition"><b>03</b><span>DEMOLITION</span><small>DESTROY THE MAP</small></button></div>
     <button class="btn primary launchBtn" id="play">▶ &nbsp; PLAY</button>
     <div class="seasonLine"><span>SECTOR 04 / INDUSTRIAL DISTRICT</span><span>● SERVERS ONLINE</span></div>
@@ -198,33 +199,53 @@ const mat=(c,r=.85,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,met
 const concrete=mat(0x777d7c,.94);concrete.map=surfaceTexture('#777d7c','concrete');concrete.map.repeat.set(3,2);const concreteDetail=microSurface(41);concrete.normalMap=concreteDetail.normal;concrete.bumpMap=concreteDetail.bump;concrete.bumpScale=.055;concrete.normalScale.set(.65,.65);
 const dark=mat(0x343b3e,.88),sand=mat(0x9c896b,.96),metal=mat(0x59666a,.34,.78);metal.map=surfaceTexture('#59666a','metal');metal.map.repeat.set(2,2);const metalDetail=microSurface(79);metal.normalMap=metalDetail.normal;metal.bumpMap=metalDetail.bump;metal.bumpScale=.022;metal.normalScale.set(.8,.8);
 const orange=mat(0xc27b37,.72),green=mat(0x46534a,.86),black=mat(0x171b1d,.52,.24),floorMat=mat(0x555b59,.97);floorMat.map=surfaceTexture('#555b59','floor');floorMat.map.repeat.set(18,18);const floorDetail=microSurface(23);floorMat.normalMap=floorDetail.normal;floorMat.bumpMap=floorDetail.bump;floorMat.bumpScale=.035;floorMat.normalScale.set(.45,.45);
-const destructibles=[];const debrisBodies=[];
-function box(w,h,d,x,y,z,material,shadow=true){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);o.position.set(x,y,z);o.castShadow=shadow;o.receiveShadow=shadow;scene.add(o);if(w>1.3&&h>.65&&d>.75)destructibles.push(o);return o}
-const floor=box(100,.3,100,0,-.18,0,floorMat);floor.receiveShadow=true;
-for(let i=-4;i<=4;i++){box(.035,.012,70,i*2,.0,0,mat(0x9a9587),false)}
-// perimeter walls and industrial sheds
-box(100,8,1,0,4,-28,concrete);box(100,8,1,0,4,28,concrete);box(1,8,56,-32,4,0,concrete);box(1,8,56,32,4,0,concrete);
-for(let i=0;i<5;i++){const x=-22+i*11;box(8,5,7,x,2.5,-19,dark);box(8.2,.25,7.2,x,5.1,-19,metal);box(2.2,2.7,.15,x,1.6,-15.4,black)}
-for(let i=0;i<7;i++){const x=-20+i*6.5;box(4.8,2.8,2.5,x,1.4,9,i%2?orange:green);box(4.9,.12,2.6,x,2.85,9,metal)}
-for(let i=0;i<12;i++){const x=-25+(i%6)*10,z=-7-Math.floor(i/6)*5;box(2.1,1.7,2.1,x,0.85,z,sand);box(2.12,.12,2.12,x,1.75,z,metal)}
-// light poles
-for(const x of [-25,-10,10,25]){box(.18,8,.18,x,4,-4,black);const lamp=new THREE.PointLight(0xffd49a,1.2,15);lamp.position.set(x,7.6,-4);scene.add(lamp)}
-// Environmental detail pass: drainage, wear, pipes, warning paint and industrial clutter
-const yellow=mat(0xd0a33d,.82),stripe=mat(0x25282a),glass=new THREE.MeshStandardMaterial({color:0x9bb7bd,metalness:.55,roughness:.18,transparent:true,opacity:.48});
-for(let z=-24;z<=24;z+=4){box(.045,.018,.7,-31.35,.012,z,yellow,false);box(.045,.018,.7,31.35,.012,z,yellow,false)}
-// cracked-looking expansion joints and hazard lanes
-for(let z=-22;z<25;z+=9){box(13,.018,.07,0,.012,z,stripe,false);for(let x=-6;x<=6;x+=1.2)box(.48,.02,.1,x,.025,z,yellow,false)}
-// rusted overhead pipe runs with brackets
-for(const side of [-1,1]){const pipe=new THREE.Mesh(new THREE.CylinderGeometry(.13,.13,48,12),metal);pipe.rotation.x=Math.PI/2;pipe.position.set(side*29,5.8,0);pipe.castShadow=true;scene.add(pipe);for(let z=-22;z<=22;z+=5)box(.22,.55,.22,side*29,5.45,z,dark)}
-// vents, window frames, wall-mounted lamps and signs
-for(let i=0;i<5;i++){const x=-22+i*11;box(2.4,1.15,.12,x,3.55,-15.35,glass);for(let dx of [-1.25,1.25])box(.08,1.3,.16,x+dx,3.55,-15.25,metal);for(let k=0;k<5;k++)box(2.35,.045,.18,x,3.05+k*.22,-15.2,metal)}
-for(let i=0;i<4;i++){const x=-18+i*12;box(1.7,.75,.12,x,6.1,-27.35,black);box(1.45,.48,.08,x,6.1,-27.25,yellow);const txt=box(.08,.38,.04,x-.48,6.1,-27.18,stripe);txt.rotation.z=.1}
-for(const x of [-24,-8,8,24]){box(.12,.12,.12,x,6.9,-4,yellow);const glow=new THREE.PointLight(0xffc879,2.1,13);glow.position.set(x,6.6,-4);scene.add(glow)}
-// barrels, pallets, cable reels and scattered debris
-for(const [x,z] of [[-27,5],[-25,7],[27,-10],[24,-12],[-4,-23],[5,-23]]){const barrel=new THREE.Mesh(new THREE.CylinderGeometry(.42,.42,1.15,16),mat(0x59635e,.62,.48));barrel.position.set(x,.58,z);barrel.castShadow=true;scene.add(barrel);for(const y of [.22,.88]){const hoop=new THREE.Mesh(new THREE.TorusGeometry(.425,.035,6,16),metal);hoop.rotation.x=Math.PI/2;hoop.position.set(x,y,z);scene.add(hoop)}}
-for(const [x,z] of [[-15,4],[15,5],[-28,-17],[28,17]]){box(2.2,.22,1.5,x,.12,z,sand);for(let i=0;i<5;i++)box(.12,.32,1.5,x-1+i*.5,.38,z,dark)}
-for(let i=0;i<26;i++){const x=-28+Math.random()*56,z=-25+Math.random()*50;if(Math.abs(x)>8||Math.abs(z)>8){const debris=box(.12+Math.random()*.25,.035,.08+Math.random()*.2,x,.02,z, i%3?dark:orange,false);debris.rotation.y=Math.random()*Math.PI}}
-
+const destructibles=[];const debrisBodies=[];let mapRoot=null;
+function box(w,h,d,x,y,z,material,shadow=true){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);o.position.set(x,y,z);o.castShadow=shadow;o.receiveShadow=shadow;(mapRoot||scene).add(o);if(w>1.3&&h>.65&&d>.75)destructibles.push(o);return o}
+function buildMap(mapId='dust2'){
+ if(mapRoot){scene.remove(mapRoot);mapRoot.traverse(o=>{if(o.geometry)o.geometry.dispose()});}
+ mapRoot=new THREE.Group();scene.add(mapRoot);destructibles.length=0;debrisBodies.length=0;
+ const wall=mapId==='inferno'?mat(0x9b6249,.94):mapId==='mirage'?mat(0xb7a17e,.95):mat(0xb69b70,.96);
+ const plaster=mapId==='inferno'?mat(0xc18a68,.9):mapId==='mirage'?mat(0xd0b98f,.95):mat(0xc7b18b,.95);
+ const ground=mapId==='inferno'?mat(0x55534a,.98):mapId==='mirage'?mat(0x9a8b70,.98):mat(0x8e8067,.98);
+ const trim=mat(0x49433a,.82),wood=mat(0x594333,.92),accent=mapId==='inferno'?mat(0x8c3d2c,.85):mat(0x9b7449,.85);
+ box(66,.35,66,0,-.2,0,ground,false);
+ box(66,8,1,0,4,-33,wall);box(66,8,1,0,4,33,wall);box(1,8,66,-33,4,0,wall);box(1,8,66,33,4,0,wall);
+ if(mapId==='dust2'){
+  // Long A lane, mid doors, lower tunnels and B-site cover.
+  box(1,5,28,-15,2.5,-17,wall);box(1,5,28,15,2.5,-17,wall);box(10,.5,9,0,2.4,-12,plaster);
+  box(13,5,1,-7,2.5,-3,wall);box(13,5,1,7,2.5,-3,wall);
+  box(1,5,17,-8,2.5,12,wall);box(1,5,17,8,2.5,12,wall);box(17,5,1,0,2.5,20,wall);
+  box(1,4,8,-4,2,6,wood);box(1,4,8,4,2,6,wood);box(9,4,1,0,2,10,plaster);
+  box(1,5,18,-22,2.5,13,wall);box(1,5,18,-10,2.5,13,wall);box(13,5,1,-16,2.5,22,wall);
+  for(const [x,z] of [[-25,5],[-20,4],[-14,-22],[18,-22],[22,20],[-25,25],[-19,27]]){box(2.8,2,2,x,1,z,wood);box(2.9,.12,2.1,x,2.05,z,trim)}
+  for(const x of [-29,-24,-18,18,24,29]){box(.25,7,.25,x,3,-26,trim);box(3,2,.25,x,5,-26,accent)}
+ }else if(mapId==='mirage'){
+  // Open mid, connector, palace approaches and two compact bombsite courtyards.
+  box(18,6,1,-22,3,-15,plaster);box(1,6,18,-13,3,-24,wall);box(18,6,1,22,3,-15,plaster);box(1,6,18,13,3,-24,wall);
+  box(1,5,20,-7,2.5,0,wall);box(1,5,20,7,2.5,0,wall);box(14,5,1,0,2.5,10,wall);
+  box(1,4,12,-18,2,14,wall);box(1,4,12,-8,2,14,wall);box(11,4,1,-13,2,20,plaster);
+  box(17,6,1,22,3,7,wall);box(1,6,15,14,3,14,wall);box(1,6,15,30,3,14,wall);
+  box(14,5,1,22,2.5,22,plaster);box(16,6,1,-22,3,-28,wall);box(1,6,16,-30,3,-20,wall);box(1,6,16,-14,3,-20,wall);
+  for(const [x,z] of [[-25,-8],[-19,-8],[18,-4],[25,-4],[-2,-20],[2,-20],[18,17],[24,17]]){box(2.2,2.2,2.2,x,1.1,z,accent);box(2.3,.12,2.3,x,2.25,z,trim)}
+  for(const x of [-25,-18,18,25]){box(2.4,.35,.3,x,5.8,-15,trim);box(.12,1.2,.18,x,4.4,-15,wood)}
+ }else{
+  // Inferno: narrow Italian streets, staggered banana walls, arch frames and courtyards.
+  box(1,5,22,-23,2.5,-18,wall);box(1,5,15,-14,2.5,-13,wall);box(1,5,16,-5,2.5,-7,wall);
+  box(1,5,18,14,2.5,-18,wall);box(1,5,15,23,2.5,-11,wall);
+  box(18,5,1,0,2.5,2,wall);box(13,5,1,-16,2.5,13,wall);box(13,5,1,16,2.5,13,wall);
+  for(const [x,z] of [[-9,-22],[9,-22],[-9,19],[9,19]]){box(1,4,1,x-2,2,z,plaster);box(1,4,1,x+2,2,z,plaster);box(5,.7,1,x,4,z,accent)}
+  box(18,6,1,-22,3,-29,plaster);box(18,6,1,22,3,-29,plaster);box(1,6,15,-13,3,-25,wall);box(1,6,15,13,3,-25,wall);
+  box(16,6,1,-22,3,27,plaster);box(16,6,1,22,3,27,plaster);
+  for(const [x,z] of [[-25,-4],[-20,-1],[-17,8],[18,-3],[23,1],[25,8],[-3,25],[4,25]]){box(1.5,1.8,1.5,x,.9,z,wood);box(1.55,.12,1.55,x,1.85,z,trim)}
+  for(const [x,z] of [[-27,17],[27,-20],[-5,-28],[6,-28]]){const pot=new THREE.Mesh(new THREE.CylinderGeometry(.42,.3,.65,10),accent);pot.position.set(x,.33,z);mapRoot.add(pot);const plant=new THREE.Mesh(new THREE.SphereGeometry(.55,8,6),green);plant.position.set(x,.85,z);mapRoot.add(plant)}
+  for(const x of [-28,-18,18,28]){box(.18,5,.18,x,2.5,0,trim);const lamp=new THREE.PointLight(0xffb66b,.65,11);lamp.position.set(x,4.5,0);mapRoot.add(lamp)}
+ }
+ // Repeated tactical cover and visual signpost.
+ for(let i=0;i<8;i++){const x=-26+i*7.4,z=i%2?-27:27;box(2.5,1.6,2.2,x,.8,z,i%3?wood:accent);box(2.55,.1,2.25,x,1.65,z,trim)}
+ const sign=box(7,1.5,.18,0,6.1,-32.35,trim);box(6.6,1.1,.08,0,6.1,-32.22,accent);
+ const canvas=document.createElement('canvas');canvas.width=512;canvas.height=128;const ctx=canvas.getContext('2d');ctx.fillStyle='#eee0c2';ctx.font='bold 64px sans-serif';ctx.textAlign='center';ctx.fillText(mapId==='dust2'?'DUST II':mapId.toUpperCase(),256,84);const tex=new THREE.CanvasTexture(canvas);tex.colorSpace=THREE.SRGBColorSpace;const signMesh=new THREE.Mesh(new THREE.PlaneGeometry(6.2,1),new THREE.MeshBasicMaterial({map:tex,transparent:true}));signMesh.position.set(0,6.1,-32.15);mapRoot.add(signMesh);
+}
+buildMap('dust2');
 // menu soldier mannequin
 const soldier=new THREE.Group();scene.add(soldier);soldier.position.set(5,0,-3);
 function part(parent,w,h,d,x,y,z,material){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);o.position.set(x,y,z);o.castShadow=true;parent.add(o);return o}
@@ -303,9 +324,13 @@ const rifle=part(soldier,.13,.12,1.15,.42,1.23,-.65,black);rifle.rotation.x=.06;
  
 let mode='menu',targets=[],ammo=30,clock=new THREE.Clock(),yaw=0,pitch=0,move={x:0,y:0},lookTouch=null,stickId=null,lastFire=0;
 function addTarget(x,z){const g=new THREE.Group();g.position.set(x,0,z);const body=new THREE.Mesh(new THREE.CylinderGeometry(.3,.37,1.12,10),new THREE.MeshStandardMaterial({color:0x76513e,roughness:.9}));body.position.y=1.05;body.castShadow=true;g.add(body);const head=new THREE.Mesh(new THREE.SphereGeometry(.23,10,8),mat(0xb7a58d));head.position.y=1.78;g.add(head);const helmet=new THREE.Mesh(new THREE.SphereGeometry(.245,10,7,0,Math.PI*2,0,Math.PI/2),black);helmet.position.y=1.94;g.add(helmet);const plate=new THREE.Mesh(new THREE.BoxGeometry(.52,.38,.12),mat(0x252a2b));plate.position.set(0,1.12,.25);g.add(plate);scene.add(g);targets.push(g)}
-function startGame(selectedMode='training'){mode='game';document.querySelector('#menu').style.display='none';document.querySelector('#hud').style.display='block';camera.position.set(0,1.7,7);yaw=0;pitch=0;ammo=30;document.querySelector('#ammo').textContent=ammo;soldier.visible=false;targets.forEach(t=>scene.remove(t));targets=[];[-9,-3,4,10].forEach((x,i)=>addTarget(x,-12-(i%2)*5));document.querySelector('#notice').textContent=selectedMode==='demolition'?'DEMOLITION ZONE — DESTROY THE STRUCTURES':'ELIMINATE THE TARGETS';}
+function startGame(selectedMode='training'){buildMap(selectedMap);mode='game';document.querySelector('#menu').style.display='none';document.querySelector('#hud').style.display='block';camera.position.set(0,1.7,7);yaw=0;pitch=0;ammo=30;document.querySelector('#ammo').textContent=ammo;soldier.visible=false;targets.forEach(t=>scene.remove(t));targets=[];[-9,-3,4,10].forEach((x,i)=>addTarget(x,-12-(i%2)*5));document.querySelector('#notice').textContent=selectedMode==='demolition'?'DEMOLITION ZONE — DESTROY THE STRUCTURES':'ELIMINATE THE TARGETS';}
 window.showMainMenu=()=>{mode='menu';document.querySelector('#hud').style.display='none';document.querySelector('#menu').style.display='flex';soldier.visible=true;};
-let selectedQueue='match';
+let selectedQueue='match',selectedMap=localStorage.getItem('chSelectedMap')||'dust2';
+if(!['dust2','mirage','inferno'].includes(selectedMap))selectedMap='dust2';
+document.querySelectorAll('.mapCard').forEach(card=>{card.classList.toggle('activeMap',card.dataset.map===selectedMap);card.addEventListener('click',()=>{selectedMap=card.dataset.map;localStorage.setItem('chSelectedMap',selectedMap);document.querySelectorAll('.mapCard').forEach(x=>x.classList.toggle('activeMap',x===card));buildMap(selectedMap);document.querySelector('.seasonLine span').textContent='MAP / '+card.querySelector('b').textContent;});});
+buildMap(selectedMap);
+
 document.querySelectorAll('.modeTile').forEach(tile=>tile.addEventListener('click',()=>{selectedQueue=tile.dataset.mode;document.querySelectorAll('.modeTile').forEach(x=>x.classList.toggle('chosenMode',x===tile));}));
 document.querySelector('#play').onclick=()=>startGame(selectedQueue);
 document.querySelector('#training').onclick=()=>startGame('training');
